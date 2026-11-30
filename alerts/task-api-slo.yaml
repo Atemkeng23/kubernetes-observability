@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: task-api-slo
+  namespace: monitoring
+  labels:
+    app: task-api
+spec:
+  groups:
+    - name: task-api.slo
+      rules:
+        # SLI: share of requests that end in a 5xx
+        - record: job:http_requests_5xx:ratio_rate5m
+          expr: |
+            # "or vector(0)": with no 5xx series yet, report 0 instead of no data
+            (sum(rate(http_requests_total{job="task-api",status=~"5.."}[5m])) or vector(0))
+              / sum(rate(http_requests_total{job="task-api"}[5m]))
+        # SLI: share of requests answered in 500 ms or less
+        - record: job:http_request_duration_seconds_under_500ms:ratio_rate5m
+          expr: |
+            sum(rate(http_request_duration_seconds_bucket{job="task-api",le="0.5"}[5m]))
+              / sum(rate(http_request_duration_seconds_count{job="task-api"}[5m]))
+        # How fast the error budget of a 99.5% SLO is being spent (1 = exactly on budget)
+        - record: job:task_api_error_budget_burn:rate5m
+          expr: job:http_requests_5xx:ratio_rate5m / (1 - 0.995)
