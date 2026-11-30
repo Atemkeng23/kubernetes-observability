@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: task-api
+  namespace: demo
+  labels:
+    app: task-api
+spec:
+  selector:
+    app: task-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
