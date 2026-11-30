@@ -22,4 +22,4 @@ spec:
               / sum(rate(http_request_duration_seconds_count{job="task-api"}[5m]))
         # How fast the error budget of a 99.5% SLO is being spent (1 = exactly on budget)
         - record: job:task_api_error_budget_burn:rate5m
-          expr: job:http_requests_5xx:ratio_rate5m / (1 - 0.995)
+          expr: job:http_requests_5xx:ratio_rate5m / (1 - 0.995
